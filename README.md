@@ -38,7 +38,7 @@ A real-world sales analysis project focused on understanding the performance of 
 * Identified patterns and trends to support business decision-making
 
 **Tools & Technologies:**
-`Python` `Pandas` `NumPy` `Microsoft Power BI` `Data Visualization` `EDA`
+ `Microsoft Excel` `Microsoft Power BI` `Data Visualization` `EDA`
 
 ### Internship Goal
 
