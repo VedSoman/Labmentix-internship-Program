@@ -1,0 +1,225 @@
+@author : Ved Soman
+@Goal : To keep the record of the Labmentix internship program.
+
+Labmentix Internship Program
+
+* Organization: Labmentix
+
+* Start date : 01-08-2026
+
+* Project: Real World Coffee Shop Sales Analysis
+
+* Tool: Microsoft Power BI
+
+* Dataset: 149,116 Transaction Records
+
+* Start date : 03-08-2026
+
+* Submit Date : 10-08-2026
+
+* Introduction :-
+The Coffee Shop Sales Analysis Dashboard is a Power BI project that visualizes sales data for a local coffee shop chain. It focuses on key performance indicators (KPIs) such as total sales, total orders, and total quantity sold, with detailed breakdowns by product category, product type, store location, and sales trends over time. The dashboard is designed to help stakeholders understand sales patterns, identify top-performing products, and optimize business operations.
+
+* Dataset : Provided by them in excel sheet.
+* Dataset content:-
+	transaction_id: Unique identifier for each transaction.
+	transaction_date: Date of the transaction.
+	transaction_time: Time of the transaction.
+	transaction_qty: Quantity of items sold in the transaction.
+	store_id: Unique identifier for the store.
+	store_location: Location of the store.
+	product_id: Unique identifier for the product.
+	unit_price: Price per unit of the product.
+	product_category: Category of the product.
+	product_type: Type of product within the category.
+	product_detail: Specific details of the product.
+
+* Procedure followed:-
+1. Dataset Validation : In this i gone through dataset i didnt found any invalid data entry or any blank space etc.. so Provided dataset was ready to use Dataset.
+
+2. Created new Table for "Revenue" by multipling (transaction_qty * unit_price) in excel itself.
+
+3. Data loading in PowerBI : while loading the data i did Data transformation on Time column beacuse its in Date and Time type i transform that type into only Time. Beacuse the transaction_Date column was already present. And also set the order of data in accending order with respect to Transaction_Id column for getting ordered information of data.
+
+4. Data modeling : 
+	* In this i had created DateTable using the Dax given bellow- 
+	DateTable = CALENDAR(
+    			MIN(Transactions[transaction_date]),
+    			MAX(Transactions[transaction_date])
+			)	
+
+ 	DateTable also contains the columns like given bellow -
+	a. Date column of Date Datatype ( contains the Dates from 01 Jan 2023 to 30 Jun 2023 ). DAX used for this is of DateTable only.
+
+	b. Month Name - This is the column in which only Month name is taken from Date column. This column is for appling slicer on the dashboard. This column is 	sorted with respect to Month Number column
+		Data type - Text
+		DAX - Month Name = FORMAT(DateTable[Date], "MMMM")
+	
+	c. Month Number - This is the column in which exact Number of month is accessed from the Date column. 
+		Data type - Whole number
+		DAX - Month Number = MONTH(DateTable[Date])
+
+	d. Week Number - This column contains the date is comming in which no. of week. This is for making the calendar using Matrix visual.
+		Data type - whole number
+		DAX - Week Number = WEEKNUM(DateTable[Date],2)
+
+	e. Week Day - This column is for name of the day like Sun, Mon, ...., Sat. This is also for calendar using matrix visual.
+		Data type - Text
+		DAX - Weekday = FORMAT(DateTable[Date],"ddd")
+
+	f. Weekday Number - This column is formated for arranging the Week Day column in whole number formate because Week Day column is of Text Data type so it will 		take the letterwise order so for avoiding this Weekday Number column is formated.
+		Data type - whole number
+		DAX - Weekday Number = WEEKDAY(DateTable[Date],2)
+
+	g. Day Number - This column is for entering the Date value in calendar. This is of Text Datatype because in matrix visual is calculates sum so for avoiding 		this we have to use this in Text Datatype.
+		Data type - Text
+		DAX - Day Number = DAY(DateTable[Date])
+
+	* In Data modeling i have also created the column in Transaction Table. The column info and DAX is given bellow -
+	a. Hour - This column is for extracting Hour value in transaction_time column which contains time in numbered formate (00:00:00). The column was used to 		analyze Hour wise sales.
+		Data type - Whole Number
+		DAX - Hour = HOUR(Transactions[transaction_time])
+
+	b. Day - This column is for extracting Date of the day entered in transaction_date in form of Whole Number for analyzing Datewise sales.
+		Data type - Whole Number
+		DAX - Day = DAY(Transactions[transaction_date])
+
+	c. DayType - This column is for differentiating Day in 2 types (1.Weekday, 2.Weekend). So that it will be usefull to analyze the sales in which perticular part 	of week. Like Sunday and saturday are Weekends and Monday to Friday are Weekdays.
+		Data type - Text
+		DAX - Day Type = 
+			IF(
+    				WEEKDAY(Transactions[transaction_date], 2) > 5,
+    				"Weekend",
+    				"Weekday"
+			)
+
+	* In Data modeling i have also created Measures which are given bellow -
+	a. Total Order - This measure is to calculate Total number of orders by counting the transaction_id column in Transaction Table which is present in dataset.
+		DAX - Total Orders = DISTINCTCOUNT(Transactions[transaction_id])
+
+	b. Total Quantity Sold - This measure is to calculate Total number of Quantity sold. This measure is calculated by summing the transaction_qty column.
+		DAX - Total Quantity Sold = SUM(Transactions[transaction_qty])
+
+	c. Total sales - This measure is to calculate Total Sales by summing the Revenue column in Transaction Table which was created at starting by multipling 		quantity and Unint_price value.
+		DAX - Total Sales = SUM(Transactions[Revenue])
+
+5. Dashboard Development : 
+	* After creating all required measures and data columns I proceed to develop interactive dashboard or we can say report.
+
+	* Selection of Visuals -
+	a. KPI Card - KPI Card is selected for calculating following calculation
+		1. Total Sales 
+		2. Total Orders
+		3. Total Quantity sold
+
+	b. Matrix - This visual is used show Calendar and analyze Sales Per Day and Hour. 
+		1. Calendar = (Row - Week Number) (Column - Weekday) (values - Day Number)
+		2. Sales Per Day and Per Hour = (Row - Hour) (Column - Weekday) (Values - Total Sales)
+			(In this conditional formating is also applied with Data bar on Total Sales)
+
+	c. Slicer - This visual is used to Slice Months (selection of month) in which Month Name column is selected for selecting perticular month.
+
+	d. Stacked column chart - This visual is used to show sales by transaction_date analytics. (X-axis = transaction_date) (Y-axis = Total Sales)
+
+	e. Donut Chart - This visual is used to analyze Sales by Day type (Weekday[Mon to Fri] or Weekend[Sat and Sun]). In this i have used Day Type and Total Sales 		column (Legend - Day Type) (Values - Total Sales).
+
+	f. Stacked bar chart - This visual is used to analyze following
+		1. Sales by Store location - (X-axis = Total Sales) (Y-axis = store_location) This explains how every Store location contributes in Sales.
+		2. Sales by Product Category - (X-axis = Total Sales) (Y-axis = Product_category) This explains how every Product Category contributes in Sales.
+		3. Sales by Product Type - (X-axis = Total Sales) (Y-axis = Product_type) This explains how every Product Type contributes in Sales.
+
+	* After creating all visuals i inserted Data analytics icon through inserting image in Insert Tab.
+
+	* After this all I customise the report view by selecting sutaible colurs for making it attractive.
+
+6. Business Insights : After developing the complete dashboard, I analyzed the generated visuals and identified the following important business insights from the coffee shop sales data.
+
+	a. Overall Sales Performance : These KPIs provide an overall understanding of the sales performance of the coffee shop during the analyzed period.
+		1. The coffee shop generated approximately $698.81K in total sales during the analyzed period.
+		2. A total of 149,116 orders/transactions were recorded.
+		3. The total quantity of products sold was 214,470.
+
+	b. Monthly Sales Trend : The sales trend visual shows that the business experienced a strong growth in revenue during the analyzed six-month period.
+		1. January generated approximately $81.68K in sales.
+		2. February experienced a small decline in sales.
+		3. From March onwards, sales showed continuous growth.
+		4. May showed a significant increase of approximately 31.77% compared to April.
+		5. June was the highest-performing month, generating approximately $166.49K in sales.
+	Overall, sales increased from approximately $81.68K in January to $166.49K in June, showing strong growth in the business during the analyzed period.
+
+	c. Sales by Product Category : The product category analysis shows that Coffee was the highest revenue-generating category.
+		1. Coffee contributed approximately 38.63% of total revenue.
+		2. Tea contributed approximately 28.11%.
+		3. Bakery contributed approximately 11.78%.
+		4. Drinking Chocolate contributed approximately 10.36%.
+		5. Coffee Beans contributed approximately 5.74%.
+	The analysis shows that Coffee and Tea together contributed approximately 66.74% of total revenue, making them the major revenue-driving categories.
+
+	d. Sales by Product Type : The product type analysis shows that the highest-performing product types were:
+		1. Barista Espresso – approximately $91.41K
+		2. Brewed Chai Tea – approximately $77.08K
+		3. Hot Chocolate – approximately $72.42K
+		4. Gourmet Brewed Coffee – approximately $70.03K
+		5. Brewed Black Tea – approximately $47.93K
+	This information can help the business identify its most successful products and focus on maintaining sufficient inventory and availability for these products.
+
+	e. Sales by Store Location : The analysis of store locations shows that sales are relatively evenly distributed among the three locations.
+		1. Hell's Kitchen – approximately $236.51K
+		2. Astoria – approximately $232.24K
+		3. Lower Manhattan – approximately $230.06K
+	The difference between the highest and lowest performing stores is relatively small. Therefore, the business does not appear to be heavily dependent on a 		single store location.
+
+	f. Weekday vs Weekend Sales : The Day Type analysis shows a significant difference between weekday and weekend sales.
+		1. Weekday Sales: approximately $503.59K - 72.06% of total revenue was generated
+		2. Weekend Sales: approximately $195.22K - 27.94% was generated during weekends
+	This indicates that the coffee shop has a strong weekday-driven sales pattern.
+
+	g. Sales by Hour : The Hour-wise analysis shows that the business experiences its strongest sales during the morning period.
+	The highest-performing hours were:
+		1. 10 AM – approximately $88.67K
+		2. 9 AM – approximately $85.17K
+		3. 8 AM – approximately $82.70K
+		4. 7 AM – approximately $63.53K
+	The period between 7 AM and 10 AM contributed approximately 45.8% of total revenue. This indicates that the morning period is a critical sales period for the 		coffee shop.
+
+	h. Sales by Day : The daily analysis shows that individual days have relatively similar sales performance.
+		1. Monday generated approximately $101.68K, making it the highest-performing day.
+		2. Friday generated approximately $101.37K.
+		3. Saturday generated approximately $96.89K, making it the lowest among the seven days.
+	However, the difference between individual days is relatively small. The more significant pattern is the difference between weekdays and weekends. 
+
+7. Conclusion : The Coffee Shop Sales Analysis Dashboard successfully transforms raw transactional data into an interactive and informative Power BI report. During this project, I performed dataset validation, data preparation, calculated column creation, data modeling, DAX measure development, visualization, conditional formatting, and dashboard customization.
+
+The final dashboard provides a comprehensive view of:
+	Total Sales
+	Total Orders
+	Total Quantity Sold
+	Sales Trends
+	Product Category Performance
+	Product Type Performance
+	Store Location Performance
+	Weekday vs Weekend Sales
+	Day-wise and Hour-wise Sales Patterns
+The analysis revealed several important business patterns, including strong revenue growth during the analyzed period, high contribution from Coffee and Tea categories, strong weekday sales, and a significant concentration of sales during morning hours.
+
+These insights can help stakeholders make better decisions related to inventory management, staffing, product promotion, store operations, and sales strategies.
+
+8. Final Outcome : The final outcome of this project is an interactive Power BI Coffee Shop Sales Analysis Dashboard that allows users to filter and analyze sales data based on different time periods and business dimensions.
+
+The project helped me gain practical experience in:
+	Microsoft Excel
+	Power BI
+	Data Validation
+	Data Transformation
+	Data Modeling
+	DAX
+	Data Visualization
+	Conditional Formatting
+	Business Intelligence
+	Business Analysis
+This project demonstrates the complete workflow of transforming raw transactional data into meaningful business insights using Power BI.
+
+* Project Status: Project 1 – Completed 
+
+
+
